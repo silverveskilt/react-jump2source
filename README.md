@@ -50,6 +50,43 @@ Add the Babel plugin to your `.babelrc` or `babel.config.js`:
 }
 ```
 
+### For Vite Projects
+
+Conditionally add the Babel plugin to `@vitejs/plugin-react` in your `vite.config.ts`, only in development:
+```ts
+import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd());
+  return {
+    plugins: [
+      react(env.DEV ? {
+        babel: {
+          plugins: [
+            'react-jump2source/babel',
+          ],
+        },
+      } : {}),
+    ],
+  };
+});
+```
+
+Since Vite only exposes environment variables prefixed with `VITE_` to client code, use those names in `App.tsx` instead of `process.env`:
+```tsx
+initJ2S({
+  projectDir: import.meta.env.VITE_J2S_ROOT_PATH,
+  resolver: import.meta.env.VITE_J2S_RESOLVER,
+});
+```
+
+Set the matching variables in a `.env.development` file (or your shell) so they're picked up by Vite:
+```env
+VITE_J2S_ROOT_PATH=/path/to/your/project
+VITE_J2S_RESOLVER=cursor
+```
+
 ## Usage
 
 ```tsx
@@ -80,6 +117,9 @@ function App() {
   - `'cursor'`: Uses Cursor IDE format
   - `'vscode'`: Uses VS Code format
   - A custom function: `(filePath: string) => string`
+- `trigger` (optional): Key combination (held while clicking) required to navigate. Defaults to `'meta'`.
+  - `'meta'`: cmd-click on macOS / ctrl-click on Windows-Linux
+  - `'shift'`: shift-click
 
 Example of a custom resolver for using another IDEs (WebStorm, IntelliJ, etc.):
 ```tsx
@@ -97,7 +137,7 @@ Set the `REACT_APP_WORKSPACE_ROOT` environment variable to your project's root d
 REACT_APP_WORKSPACE_ROOT=/path/to/your/project
 ```
 
-(optional) Use `REACT_JUMP2SOURCE_IGNORE_PATHS` environment variable to exclude certain file paths:
+(optional) Use `REACT_J2S_IGNORE_PATHS`  environment variable to exclude certain file paths:
 ```env
 REACT_JUMP2SOURCE_IGNORE_PATHS=src/components
 ```
@@ -105,7 +145,7 @@ REACT_JUMP2SOURCE_IGNORE_PATHS=src/components
 ## Features
 
 - Automatically adds `data-source` attributes to components in development mode
-- Enables ctrl/cmd-click navigation from browser to your preferred IDE
+- Enables ctrl/cmd-click (or shift-click, if configured) navigation from browser to your preferred IDE
 - Supports multiple IDEs (Cursor, VS Code) with predefined resolvers
 - Works with Create React App and custom React projects
 - TypeScript support

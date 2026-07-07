@@ -26,6 +26,15 @@ module.exports = function() {
         const sourceFile = file.opts.filename.split('src/')[1];
         if (!sourceFile) return;
 
+        // Skip React.Fragment / Fragment — they only accept key and children
+        const elementName = node.openingElement.name;
+        const isFragment =
+          (elementName.type === 'JSXIdentifier' && elementName.name === 'Fragment') ||
+          (elementName.type === 'JSXMemberExpression' &&
+            elementName.object?.name === 'React' &&
+            elementName.property?.name === 'Fragment');
+        if (isFragment) return;
+
         // Get the line number from the node's location
         const lineNumber = node.loc?.start.line;
         if (!lineNumber) return;

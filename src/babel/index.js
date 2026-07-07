@@ -17,7 +17,8 @@ module.exports = function() {
         const { file } = state;
         
         // Optionally ignore certain paths
-        const ignorePaths = process.env.REACT_JUMP2SOURCE_IGNORE_PATHS?.split(',') || [];
+        const ignorePathsEnv = process.env.REACT_JUMP2SOURCE_IGNORE_PATHS || process.env.REACT_J2S_IGNORE_PATHS;
+        const ignorePaths = ignorePathsEnv?.split(',') || [];
         if (ignorePaths.some(path => file.opts.filename.includes(path))) {
           return;
         }

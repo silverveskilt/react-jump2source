@@ -5,6 +5,15 @@ All notable changes to the package will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-07-07
+### Added
+- `trigger` option to use shift-click instead of meta-click as the navigation trigger
+- Accept shorter `REACT_J2S_IGNORE_PATHS` alias for the ignore-paths env variable
+- Vite setup instructions in the README
+
+### Fixed
+- Skip `Fragment` elements when assigning `data-source` attributes
+
 ## [0.2.5] - 2025-07-14
 ### Updated
 - Updated readme: included an example using pwd in env configuration

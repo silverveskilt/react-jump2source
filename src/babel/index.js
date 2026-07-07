@@ -17,7 +17,8 @@ module.exports = function() {
         const { file } = state;
         
         // Optionally ignore certain paths
-        const ignorePaths = process.env.REACT_JUMP2SOURCE_IGNORE_PATHS?.split(',') || [];
+        const ignorePathsEnv = process.env.REACT_JUMP2SOURCE_IGNORE_PATHS || process.env.REACT_J2S_IGNORE_PATHS;
+        const ignorePaths = ignorePathsEnv?.split(',') || [];
         if (ignorePaths.some(path => file.opts.filename.includes(path))) {
           return;
         }
@@ -25,6 +26,15 @@ module.exports = function() {
         // Get the source file path relative to src/
         const sourceFile = file.opts.filename.split('src/')[1];
         if (!sourceFile) return;
+
+        // Skip React.Fragment / Fragment — they only accept key and children
+        const elementName = node.openingElement.name;
+        const isFragment =
+          (elementName.type === 'JSXIdentifier' && elementName.name === 'Fragment') ||
+          (elementName.type === 'JSXMemberExpression' &&
+            elementName.object?.name === 'React' &&
+            elementName.property?.name === 'Fragment');
+        if (isFragment) return;
 
         // Get the line number from the node's location
         const lineNumber = node.loc?.start.line;

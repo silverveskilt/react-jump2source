@@ -137,7 +137,7 @@ Set the `REACT_APP_WORKSPACE_ROOT` environment variable to your project's root d
 REACT_APP_WORKSPACE_ROOT=/path/to/your/project
 ```
 
-(optional) Use `REACT_JUMP2SOURCE_IGNORE_PATHS` environment variable to exclude certain file paths:
+(optional) Use `REACT_J2S_IGNORE_PATHS`  environment variable to exclude certain file paths:
 ```env
 REACT_JUMP2SOURCE_IGNORE_PATHS=src/components
 ```

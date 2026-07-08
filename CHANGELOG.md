@@ -5,6 +5,15 @@ All notable changes to the package will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-07-09
+### Changed
+- Babel plugin now embeds the full absolute file path in `data-source` attributes at build time, removing the need to supply `projectDir` at runtime
+- `projectDir` parameter removed from `initJ2S` config — no env var or manual path configuration required
+
+## [0.3.1] - 2026-07-08
+### Fixed
+- Default `enabled` to `true` instead of relying on `process.env.NODE_ENV === 'development'`
+
 ## [0.3.0] - 2026-07-07
 ### Added
 - `trigger` option to use shift-click instead of meta-click as the navigation trigger

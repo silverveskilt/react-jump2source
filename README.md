@@ -34,7 +34,7 @@ module.exports = {
 ```json
 {
   "scripts": {
-    "start": "REACT_APP_J2S_WORKSPACE_ROOT=$(pwd) craco start",
+    "start": "craco start",
   }
 }
 ```
@@ -73,18 +73,11 @@ export default defineConfig(({ mode }) => {
 });
 ```
 
-Since Vite only exposes environment variables prefixed with `VITE_` to client code, use those names in `App.tsx` instead of `process.env`:
+Then call `initJ2S` in `App.tsx` (see Usage below). If you want to make the resolver configurable via an env var, Vite only exposes variables prefixed with `VITE_` to client code:
 ```tsx
 initJ2S({
-  projectDir: import.meta.env.VITE_J2S_ROOT_PATH,
-  resolver: import.meta.env.VITE_J2S_RESOLVER,
+  resolver: import.meta.env.VITE_J2S_RESOLVER || 'cursor',
 });
-```
-
-Set the matching variables in a `.env.development` file (or your shell) so they're picked up by Vite:
-```env
-VITE_J2S_ROOT_PATH=/path/to/your/project
-VITE_J2S_RESOLVER=cursor
 ```
 
 ## Usage
@@ -93,11 +86,9 @@ VITE_J2S_RESOLVER=cursor
 import { initJ2S } from 'react-jump2source';
 
 function App() {
-  // Only initialize react-jump2source in development
   useEffect(() => {
     if (process.env.NODE_ENV === 'development') {
       initJ2S({
-        projectDir: process.env.REACT_APP_WORKSPACE_ROOT, // inject using $(pwd) during dev server start (example above)
         resolver: process.env.REACT_APP_J2S_RESOLVER || 'cursor'
       });
     }
@@ -111,8 +102,7 @@ function App() {
 
 ### Configuration Options
 
-- `projectDir` (required): Absolute path to your project's root directory. Example: /Users/John/repos/myReactApp
-- `enabled` (optional): Whether the feature is enabled. Defaults to `process.env.NODE_ENV === 'development'`
+- `enabled` (optional): Whether the feature is enabled. Defaults to `true`
 - `resolver` (optional): How to generate the IDE URL. Can be:
   - `'cursor'`: Uses Cursor IDE format
   - `'vscode'`: Uses VS Code format
@@ -121,20 +111,12 @@ function App() {
   - `'meta'`: cmd-click on macOS / ctrl-click on Windows-Linux
   - `'shift'`: shift-click
 
-Example of a custom resolver for using another IDEs (WebStorm, IntelliJ, etc.):
+Example of a custom resolver for using another IDE (WebStorm, IntelliJ, etc.):
 ```tsx
 initJ2S({
-  projectDir: process.env.REACT_APP_WORKSPACE_ROOT || '',
-  // The filePath argument will be in the format: components/MyComponent.tsx:32
-  // where the last number is the line number in the file
+  // filePath is the absolute path with line number: /path/to/project/src/components/MyComponent.tsx:32
   resolver: (filePath) => `anotherApp://openFile://${filePath}`
 });
-```
-
-Set the `REACT_APP_WORKSPACE_ROOT` environment variable to your project's root directory:
-
-```env
-REACT_APP_WORKSPACE_ROOT=/path/to/your/project
 ```
 
 (optional) Use `REACT_J2S_IGNORE_PATHS`  environment variable to exclude certain file paths:

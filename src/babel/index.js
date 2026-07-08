@@ -23,8 +23,7 @@ module.exports = function() {
           return;
         }
 
-        // Get the source file path relative to src/
-        const sourceFile = file.opts.filename.split('src/')[1];
+        const sourceFile = file.opts.filename;
         if (!sourceFile) return;
 
         // Skip React.Fragment / Fragment — they only accept key and children
@@ -40,7 +39,7 @@ module.exports = function() {
         const lineNumber = node.loc?.start.line;
         if (!lineNumber) return;
 
-        // Add the data-source attribute with line number
+        // Add the data-source attribute with absolute path and line number
         const dataSource = `${sourceFile}:${lineNumber}`;
         node.openingElement.attributes.push(
           {

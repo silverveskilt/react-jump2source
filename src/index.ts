@@ -2,7 +2,6 @@ type PredefinedIDE = 'cursor' | 'vscode';
 type Trigger = 'meta' | 'shift';
 
 interface J2SConfig {
-  projectDir: string;
   enabled?: boolean;
   /**
    * Resolver function to generate the IDE URL. 'vscode' and 'cursor' are supported shorthands.
@@ -28,18 +27,17 @@ const predefinedResolvers: Record<PredefinedIDE, (filePath: string) => string> =
 };
 
 /**
- * Hook that enables browser-to-cursor navigation
+ * Initialises browser-to-IDE navigation. Requires the react-jump2source Babel plugin,
+ * which embeds absolute source paths into data-source attributes at build time.
  * @param config Configuration object
- * @param config.projectDir Absolute path to the project root directory
- * @param config.enabled Whether the feature is enabled (defaults to true in development)
+ * @param config.enabled Whether the feature is enabled (defaults to true)
  * @param config.resolver Resolver function to generate the IDE URL. 'vscode' and 'cursor' are supported shorthands.
  * @param config.trigger Key combination (with click) required to trigger navigation. Defaults to 'meta'.
  */
 export function initJ2S(config: J2SConfig) {
   const {
-    projectDir,
     resolver,
-    enabled = process.env.NODE_ENV === 'development',
+    enabled = true,
     trigger = 'meta',
   } = config;
 
@@ -52,16 +50,15 @@ export function initJ2S(config: J2SConfig) {
     return predefinedResolvers[resolver];
   };
 
-  if (!enabled || !projectDir || !resolver) return;
+  if (!enabled || !resolver) return;
 
   const handleClick = (e: MouseEvent) => {
     if (isTriggered(e)) {
       e.preventDefault();
       const el = (e.target as HTMLElement).closest('[data-source]');
       if (el) {
-        const fileInfo = el.getAttribute('data-source');
-        if (fileInfo) {
-          const filePath = `${projectDir}/src/${fileInfo}`;
+        const filePath = el.getAttribute('data-source');
+        if (filePath) {
           window.location.href = getResolver()(filePath);
         }
       }
